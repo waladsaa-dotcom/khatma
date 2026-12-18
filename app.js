@@ -347,7 +347,7 @@
         state.code = code; state.room = doc;
         if (state.rooms.indexOf(code) < 0) state.rooms.unshift(code);
         save(); state.view = 'room'; render();
-        toast('اتعملت على جهازك — مفيش اتصال');
+        toast('اتعملت على جهازك — المزامنة مش متاحة دلوقتي');
       });
     });
   }
@@ -408,7 +408,7 @@
     var html = '<section class="card">' +
       '<div class="bar-top"><div><div class="small muted">كود الختمة</div><h2 style="margin:2px 0 0">' + esc(room.name || 'ختمة') + '</h2></div>' +
       '<div class="chip">' + esc(code) + '</div></div>' +
-      (room.local ? '<p class="note" style="margin:10px 0 0">الختمة دي على جهازك بس — مفيش اتصال بالسيرفر دلوقتي.</p>' : '') +
+      (room.local ? '<p class="note" style="margin:10px 0 0">الختمة دي على جهازك بس — المزامنة مع الأعضاء مش متاحة دلوقتي.</p>' : '') +
       '<div class="bar-top" style="margin-top:12px"><span class="small muted">' + ar(done) + ' من ٣٠ جزء خلصوا</span><span class="small muted">' + ar(Math.round(done / 30 * 100)) + '٪</span></div>' +
       '<div class="bar"><i style="width:' + Math.round(done / 30 * 100) + '%"></i></div>' +
       '<div class="tiles" id="tiles">';
