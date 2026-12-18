@@ -510,6 +510,15 @@
 
   /* ---------- boot ---------- */
   document.getElementById('nav-settings').addEventListener('click', openSettings);
+  var shareApp = document.getElementById('share-app');
+  if (shareApp) shareApp.addEventListener('click', function (e) {
+    e.preventDefault();
+    var url = 'https://waladsaa-dotcom.github.io/khatma/';
+    var text = 'جرّب «ختمة» — اقرأ القرآن مع أهلك وأصحابك، وزّعوا الأجزاء وتابعوا الختمة مع بعض:\n' + url;
+    if (navigator.share) navigator.share({ title: 'ختمة', text: text }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { toast('اتنسخ الرابط'); });
+    else toast(url);
+  });
 
   (function route() {
     var h = location.hash || '';
