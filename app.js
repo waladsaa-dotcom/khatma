@@ -46,6 +46,12 @@
     toast._t = setTimeout(function () { toastEl.hidden = true; }, 2600);
   }
   function initials(name) { return (name || '؟').trim().charAt(0); }
+  function svgFlame(on) {
+    var c = on ? '#c9a227' : '#8fa39a';
+    return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+      '<path d="M12 3c2.6 3.1 4 5.3 4 7.6 0 1.2-.5 2.2-1.3 2.9.2-1.6-.6-2.9-1.9-3.9.5 2.4-.4 3.7-1.7 4.9-1 .9-1.6 1.9-1.6 3.1 0 1.5 1.1 2.6 2.5 2.9-2.6.6-5-1.2-5-4.1 0-1.7.8-3 1.9-4.3C10.9 10.2 12 7.2 12 3z" fill="' + c + '"/>' +
+      '</svg>';
+  }
 
   /* ---------- Firestore REST (no auth; rules allow the khatma collections) ---------- */
   function fsUrl(path) {
@@ -255,9 +261,9 @@
         '<div class="bar gold"><i style="width:' + Math.round(done / 30 * 100) + '%"></i></div>' +
         '<div class="sep"></div>' +
         '<div class="bar-top"><div><div class="small muted">ورد اليوم</div><h3 style="margin:2px 0 0">' +
-          (w.done ? 'خلصت الختمة 🎉' : (w.first === w.last ? 'الجزء ' + ar(w.first) : 'الأجزاء ' + ar(w.first) + '–' + ar(w.last))) +
+          (w.done ? 'خلصت الختمة' : (w.first === w.last ? 'الجزء ' + ar(w.first) : 'الأجزاء ' + ar(w.first) + '–' + ar(w.last))) +
         '</h3><div class="small muted">' + (w.done ? '' : 'صفحات ' + ar(juzOf(w.first).page) + '–' + ar(juzOf(w.last).pageEnd)) + '</div></div>' +
-        '<div class="streak"><div class="flame">' + (ws.streak > 0 ? '🔥' : '🌱') + '</div><div class="center"><div class="big-num" style="font-size:22px">' + ar(ws.streak) + '</div><div class="small muted">يوم متتابع</div></div></div></div>' +
+        '<div class="streak"><div class="flame">' + svgFlame(ws.streak > 0) + '</div><div class="center"><div class="big-num" style="font-size:22px">' + ar(ws.streak) + '</div><div class="small muted">يوم متتابع</div></div></div></div>' +
         '<div class="row" style="margin-top:14px">' +
           (todayDone
             ? '<button class="btn btn-ghost btn-wide" disabled>تم ورد اليوم ✓</button>'
@@ -336,7 +342,12 @@
         toast('اتعملت الختمة — الكود ' + code);
       }).catch(function () {
         state.loading = false;
-        toast('مش قادر أوصل للسيرفر، جرّب تاني');
+        doc._id = code; doc.local = true;
+        localStore.set(code, doc);
+        state.code = code; state.room = doc;
+        if (state.rooms.indexOf(code) < 0) state.rooms.unshift(code);
+        save(); state.view = 'room'; render();
+        toast('اتعملت على جهازك — مفيش اتصال');
       });
     });
   }
@@ -397,7 +408,8 @@
     var html = '<section class="card">' +
       '<div class="bar-top"><div><div class="small muted">كود الختمة</div><h2 style="margin:2px 0 0">' + esc(room.name || 'ختمة') + '</h2></div>' +
       '<div class="chip">' + esc(code) + '</div></div>' +
-      '<div class="bar-top" style="margin-top:12px"><span class="small muted">' + ar(done) + ' من ٣٠ جزء خلصوا</span><span class="small muted">' + Math.round(done / 30 * 100) + '٪</span></div>' +
+      (room.local ? '<p class="note" style="margin:10px 0 0">الختمة دي على جهازك بس — مفيش اتصال بالسيرفر دلوقتي.</p>' : '') +
+      '<div class="bar-top" style="margin-top:12px"><span class="small muted">' + ar(done) + ' من ٣٠ جزء خلصوا</span><span class="small muted">' + ar(Math.round(done / 30 * 100)) + '٪</span></div>' +
       '<div class="bar"><i style="width:' + Math.round(done / 30 * 100) + '%"></i></div>' +
       '<div class="tiles" id="tiles">';
     for (var i = 1; i <= 30; i++) {
@@ -429,7 +441,7 @@
     html += '</div></section>';
 
     if (done >= 30) {
-      html += '<section class="card gold done-burst"><h2>تمت الختمة 🎉</h2><p>تقبّل الله منكم جميعًا. اللهم اجعله في ميزان حسناتكم.</p>' +
+      html += '<section class="card gold done-burst"><h2>تمت الختمة</h2><p>تقبّل الله منكم جميعًا. اللهم اجعله في ميزان حسناتكم.</p>' +
         '<div class="row" style="justify-content:center"><button class="btn btn-gold" id="newk">ختمة جديدة</button></div></section>';
     }
     app.innerHTML = html;
@@ -459,12 +471,12 @@
     if (!cell || !cell.d) {
       var val = { d: state.device, n: state.name, at: new Date().toISOString(), done: false };
       Store.patch(code, [path], [val]).then(function (r) { if (r) { state.room = r; } else { state.room.juz = state.room.juz || {}; state.room.juz[n] = val; } render(); })
-        .catch(function () { toast('مش قادر أحفظ — جرّب تاني'); });
+        .catch(function () { state.room.juz = state.room.juz || {}; state.room.juz[n] = val; state.room.local = true; toast('اتحفظ على جهازك — مفيش اتصال'); render(); });
     } else if (cell.d === state.device) {
       if (!cell.done) {
         var v2 = { d: state.device, n: state.name, at: cell.at, done: true };
         Store.patch(code, [path], [v2]).then(function (r) { if (r) state.room = r; else { state.room.juz[n] = v2; } toast('بارك الله فيك'); render(); })
-          .catch(function () { toast('مش قادر أحفظ — جرّب تاني'); });
+          .catch(function () { state.room.juz[n] = v2; state.room.local = true; toast('بارك الله فيك — اتحفظ على جهازك'); render(); });
       } else {
         Store.patch(code, [path], [null]).then(function (r) { if (r) state.room = r; else { delete state.room.juz[n]; } render(); })
           .catch(function () { toast('مش قادر أحفظ'); });

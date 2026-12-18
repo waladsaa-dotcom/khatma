@@ -41,3 +41,21 @@
 ## Next
 - APK (WebView wrapper) for Amazon Appstore: needs Android cmdline-tools + build-tools + platform android.jar in the workspace box, then javac + d8 + aapt2 + apksigner. Amazon dev account is free.
 - Google Play: listing + privacy policy + assets + AAB ready, submission only after Ziad pays US$25 and verifies ID on his own account.
+
+## Android APK (built, signed)
+- Toolchain in /downloads/android: sdk/build-tools/34.0.0, sdk/platforms/android-33/android.jar, jdk-17.0.21.1+2.
+- Project: /downloads/khatma-android (AndroidManifest.xml, src/com/waladsaa/khatma/MainActivity.java, res/).
+- Build:
+```
+cd /downloads/khatma-android && export JAVA_HOME=/downloads/android/jdk-17.0.21.1+2 && PATH=$JAVA_HOME/bin:$PATH
+BT=/downloads/android/sdk/build-tools/34.0.0; PLAT=/downloads/android/sdk/platforms/android-33/android.jar
+$BT/aapt2 compile --dir res -o build/res.zip && $BT/aapt2 link -o build/base.apk -I $PLAT --manifest AndroidManifest.xml -R build/res.zip --java build/gen --auto-add-overlay
+javac -nowarn -encoding UTF-8 -source 8 -target 8 -bootclasspath $PLAT -classpath $PLAT -d build/obj $(find build/gen src -name '*.java')
+$BT/d8 --lib $PLAT --min-api 21 --output build/dex $(find build/obj -name '*.class')
+cp build/base.apk build/app.apk && (cd build/dex && zip -q ../app.apk classes.dex)
+$BT/zipalign -f 4 build/app.apk build/app-aligned.apk
+$BT/apksigner sign --ks keystore.jks --ks-pass pass:$(cat keystore.pass) --key-pass pass:$(cat keystore.pass) --out khatma-1.0.apk build/app-aligned.apk
+```
+- Keystore: /downloads/khatma-android/keystore.jks (alias khatma, password in keystore.pass, chmod 600). KEEP SAFE, needed for updates; move into the vault when convenient.
+- APK: package com.waladsaa.khatma, versionCode 1, minSdk 21, targetSdk 33, INTERNET only, WebView -> https://waladsaa-dotcom.github.io/khatma/
+- NOT device-tested yet.

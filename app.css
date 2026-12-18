@@ -63,11 +63,11 @@ input[type=text],input[type=number],select{
 input:focus,select:focus{outline:2px solid rgba(201,162,39,.5);outline-offset:1px}
 .field{margin:0 0 14px}
 
-.bar{height:10px;border-radius:999px;background:rgba(15,61,51,.09);overflow:hidden;position:relative}
-.bar > i{display:block;height:100%;background:linear-gradient(90deg,var(--green2),var(--green));border-radius:999px;transition:width .4s ease}
+.bar{height:10px;border-radius:999px;background:rgba(15,61,51,.09);overflow:hidden;position:relative;display:flex;justify-content:flex-start}
+.bar > i{display:block;height:100%;flex:0 0 auto;background:linear-gradient(90deg,var(--green2),var(--green));border-radius:999px;transition:width .4s ease}
 .bar.gold > i{background:linear-gradient(90deg,#e2c25a,var(--gold))}
 .bar-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
-.big-num{font-family:Amiri,serif;font-size:28px;color:var(--green)}
+.big-num{font-family:Amiri,serif;font-size:26px;color:var(--green);line-height:1.1}
 
 .tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:14px 0 6px}
 .tile{position:relative;aspect-ratio:1;border-radius:14px;border:1px solid var(--line2);background:#fff;color:var(--green);
@@ -90,7 +90,7 @@ input:focus,select:focus{outline:2px solid rgba(201,162,39,.5);outline-offset:1p
 .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:rgba(15,61,51,.06);font-size:13px;color:var(--green2)}
 .chip.gold{background:rgba(201,162,39,.16);color:#6d5510}
 
-.streak{display:flex;align-items:center;gap:12px}
+.streak{display:flex;align-items:center;gap:10px;flex:0 0 auto}
 .flame{width:44px;height:44px;border-radius:14px;background:rgba(201,162,39,.16);display:flex;align-items:center;justify-content:center;font-size:22px}
 .days{display:flex;gap:6px;margin-top:10px}
 .day{flex:1;height:8px;border-radius:999px;background:rgba(15,61,51,.1)}
