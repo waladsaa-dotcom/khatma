@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ختمة — ختمة القرآن مع أهلك وأصحابك</title>
+<meta name="description" content="ختمة جماعية للقرآن الكريم: وزّعوا الأجزاء بينكم، تابعوا التقدم معًا، وورد يومي وسلسلة أيام. مجاني، بلا إعلانات، بلا أصوات.">
+<meta name="theme-color" content="#0f3d33">
+<meta property="og:title" content="ختمة — ختمة القرآن مع أهلك وأصحابك">
+<meta property="og:description" content="وزّعوا أجزاء القرآن بينكم وتابعوا الختمة معًا. ورد يومي وسلسلة أيام. مجاني بلا إعلانات.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_EG">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#" aria-label="ختمة">
+    <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
+      <rect x="1.5" y="1.5" width="45" height="45" rx="13" fill="#0f3d33"/>
+      <path d="M24 8l4.2 8.6L37 12l-4.6 8.8 9.1.9-8.6 3.3 6.4 6.6-8.9-2.4 1.6 9-5.6-7.2-5.6 7.2 1.6-9-8.9 2.4 6.4-6.6-8.6-3.3 9.1-.9L13 12l8.8 4.6z" fill="none" stroke="#c9a227" stroke-width="1.6" stroke-linejoin="round" transform="translate(0 2.2) scale(0.92)"/>
+    </svg>
+    <span class="brand-t">ختمة</span>
+  </a>
+  <nav class="top-nav">
+    <button class="ghost" id="nav-settings" type="button">إعدادات</button>
+  </nav>
+</header>
+<main id="app" aria-live="polite"></main>
+<footer class="foot">
+  <div class="foot-row">
+    <span id="devcount" class="devcount" hidden></span>
+    <a href="privacy.html">الخصوصية</a>
+    <span class="dot">·</span>
+    <span>بلا إعلانات، بلا أصوات</span>
+  </div>
+</footer>
+<div id="toast" class="toast" hidden></div>
+<script src="config.js"></script>
+<script src="data/quran.js"></script>
+<script src="app.js"></script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
+</body>
+</html>
