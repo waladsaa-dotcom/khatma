@@ -117,8 +117,8 @@
     patch: function (code, paths, values) {
       if (!Store.ready()) { var d = localStore.get(code) || {}; paths.forEach(function (p, i) { setPath(d, p, values[i]); }); localStore.set(code, d); return Promise.resolve(d); }
       var fields = {};
-      paths.forEach(function (p, i) { fields[p] = toValue(values[i]); });
-      var mask = paths.map(function (p) { return 'updateMask.fieldPaths=' + encodeURIComponent(p); }).join('&');
+      paths.forEach(function (p, i) { setPath(fields, p, toValue(values[i])); });
+      var mask = paths.map(function (p) { return 'updateMask.fieldPaths=' + encodeURIComponent(maskPath(p)); }).join('&');
       return fetch(fsUrl('/khatma/' + code + '?' + mask), {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ fields: fields })
@@ -154,6 +154,11 @@
     }
   };
 
+  function maskPath(path) {
+    return path.split('.').map(function (seg) {
+      return /^[A-Za-z_][A-Za-z0-9_]*$/.test(seg) ? seg : '`' + seg + '`';
+    }).join('.');
+  }
   function setPath(obj, path, val) {
     var parts = path.split('.'), cur = obj;
     for (var i = 0; i < parts.length - 1; i++) {

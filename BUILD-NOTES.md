@@ -59,3 +59,9 @@ $BT/apksigner sign --ks keystore.jks --ks-pass pass:$(cat keystore.pass) --key-p
 - Keystore: /downloads/khatma-android/keystore.jks (alias khatma, password in keystore.pass, chmod 600). KEEP SAFE, needed for updates; move into the vault when convenient.
 - APK: package com.waladsaa.khatma, versionCode 1, minSdk 21, targetSdk 33, INTERNET only, WebView -> https://waladsaa-dotcom.github.io/khatma/
 - NOT device-tested yet.
+
+## Firestore REST details (verified against the live project)
+- CORS is fine from a browser (`type: "cors"`, readable 403 while rules are closed).
+- Create: `POST .../documents/khatma?documentId=CODE&key=API_KEY` with `{fields:{...}}` typed values.
+- Patch: `PATCH .../documents/khatma/CODE?updateMask.fieldPaths=...&key=API_KEY`, and **numeric field segments must be backticked**: `juz.%601%60` (= juz.`1`). A plain `juz.1` returns INVALID_ARGUMENT. The body uses the nested map form.
+- Count: `POST .../documents:runAggregationQuery` with a `count` aggregation over `visits`.
