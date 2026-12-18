@@ -280,9 +280,10 @@
       html += '<section class="card hero"><div class="eyebrow">ختمة جماعية</div><h1>ابدأ ختمة مع أهلك وأصحابك</h1>' +
         '<p class="sub">اختاروا الأجزاء اللي هتقرأوها، وتابعوا التقدم كله في مكان واحد.</p></section>';
     }
-    html += '<div class="row" style="margin:0 0 14px">' +
+    html += '<div class="row" style="margin:0 0 10px">' +
       '<button class="btn btn-primary" id="new">ختمة جديدة</button>' +
-      '<button class="btn btn-ghost" id="join">انضم بكود</button></div>';
+      '<button class="btn btn-ghost" id="join">انضم بكود</button></div>' +
+      '<div class="row" style="margin:0 0 14px"><button class="btn btn-ghost btn-wide" id="open-k">انضم للختمة المفتوحة — أي حد يقرأ جزء</button></div>';
 
     if (rooms.length) {
       html += '<section class="card flat"><h3>ختماتي</h3><div class="list">';
@@ -302,6 +303,7 @@
 
     var bind = function (id, fn) { var el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
     bind('new', function () { state.view = 'create'; render(); });
+    bind('open-k', function () { openOpen(); });
     bind('join', function () { state.view = 'join'; render(); });
     bind('open-room', function () { state.view = 'room'; render(); });
     bind('wird-done', function () {
@@ -375,6 +377,48 @@
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
   }
 
+  function openOpen() {
+    var code = 'OPEN01';
+    Store.getRoom(code).then(function (room) {
+      if (room) {
+        room._id = code; state.room = room; state.code = code;
+        if (state.rooms.indexOf(code) < 0) state.rooms.unshift(code);
+        save(); state.view = 'room'; render();
+        if (!(room.members && room.members[state.device])) {
+          Store.patch(code, ['members.' + state.device], [{ name: state.name, at: new Date() }]).catch(function () {});
+        }
+        return;
+      }
+      var now = new Date();
+      var doc = { name: 'الختمة المفتوحة', pace: 30, created: now, start: now, closed: false, members: {}, juz: {} };
+      doc.members[state.device] = { name: state.name, at: now };
+      Store.createRoom(code, doc).then(function (r) {
+        state.code = code; state.room = r || doc; state.room._id = code;
+        if (state.rooms.indexOf(code) < 0) state.rooms.unshift(code);
+        save(); state.view = 'room'; render();
+      }).catch(function () {
+        Store.getRoom(code).then(function (r2) {
+          if (r2) {
+            r2._id = code; state.room = r2; state.code = code;
+            if (state.rooms.indexOf(code) < 0) state.rooms.unshift(code);
+            save(); state.view = 'room'; render();
+            Store.patch(code, ['members.' + state.device], [{ name: state.name, at: new Date() }]).catch(function () {});
+            return;
+          }
+          doc._id = code; doc.local = true; localStore.set(code, doc);
+          state.code = code; state.room = doc;
+          if (state.rooms.indexOf(code) < 0) state.rooms.unshift(code);
+          save(); state.view = 'room'; render();
+          toast('الختمة دي على جهازك بس — المزامنة مش متاحة دلوقتي');
+        }).catch(function () {
+          doc._id = code; doc.local = true; localStore.set(code, doc);
+          state.code = code; state.room = doc;
+          if (state.rooms.indexOf(code) < 0) state.rooms.unshift(code);
+          save(); state.view = 'room'; render();
+        });
+      });
+    }).catch(function () { toast('مش قادر أفتح الختمة دلوقتي'); });
+  }
   function openRoom(code, joining) {
     state.loading = true;
     Store.getRoom(code).then(function (room) {
