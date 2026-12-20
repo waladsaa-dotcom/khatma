@@ -56,7 +56,8 @@
   /* ---------- Firestore REST (no auth; rules allow the khatma collections) ---------- */
   function fsUrl(path) {
     return 'https://firestore.googleapis.com/v1/projects/' + CFG.projectId +
-      '/databases/(default)/documents' + path + '?key=' + CFG.apiKey;
+      '/databases/(default)/documents' + path +
+      (path.indexOf('?') >= 0 ? '&' : '?') + 'key=' + CFG.apiKey;
   }
   function toValue(v) {
     if (v === null || v === undefined) return { nullValue: null };
@@ -243,7 +244,9 @@
     var go = function () {
       var v = (inp.value || '').trim();
       if (v.length < 2) { inp.focus(); toast('اكتب اسمك'); return; }
-      state.name = v; save(); state.view = 'home'; render();
+      state.name = v; save();
+      if (state.pendingCode) { var c = state.pendingCode; state.pendingCode = ''; openRoom(c, true); return; }
+      state.view = 'home'; render();
     };
     document.getElementById('go').addEventListener('click', go);
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
@@ -572,7 +575,11 @@
   (function route() {
     var h = location.hash || '';
     var m = h.match(/#k=([A-Z0-9]{4,8})/i);
-    if (m) { openRoom(m[1].toUpperCase(), true); }
+    if (m) {
+      var c = m[1].toUpperCase();
+      if (!state.name) { state.pendingCode = c; }
+      else { openRoom(c, true); }
+    }
   })();
 
   if (!state.device) {

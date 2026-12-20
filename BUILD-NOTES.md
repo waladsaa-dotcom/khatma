@@ -65,3 +65,20 @@ $BT/apksigner sign --ks keystore.jks --ks-pass pass:$(cat keystore.pass) --key-p
 - Create: `POST .../documents/khatma?documentId=CODE&key=API_KEY` with `{fields:{...}}` typed values.
 - Patch: `PATCH .../documents/khatma/CODE?updateMask.fieldPaths=...&key=API_KEY`, and **numeric field segments must be backticked**: `juz.%601%60` (= juz.`1`). A plain `juz.1` returns INVALID_ARGUMENT. The body uses the nested map form.
 - Count: `POST .../documents:runAggregationQuery` with a `count` aggregation over `visits`.
+
+## AAB (Play) — status: not done
+- aapt2 `--proto-format` produces the proto manifest + resources.pb; the bundle needs `base/manifest/AndroidManifest.xml`, `base/resources.pb`, `base/res/...`, `base/dex/classes.dex`, plus a root `BundleConfig.pb`, zipped with no directory entries.
+- bundletool 1.15.6 is at /downloads/khatma-android/bundletool.jar. It rejects my hand-written BundleConfig.pb ("Version ... found ''"), so the bundle is not yet valid.
+- Fastest fix next time: build with Gradle + AGP (download Gradle 8.x) instead of hand-assembling, or find the exact BundleConfig proto (message `com.android.bundle.Config$BundleConfig`, field 1 `bundletool` -> `version`). Amazon only needs the APK, so this blocks Play prep only.
+
+## App features as of 22:43 EET
+- create / join by code / open shared khatma (code OPEN01, anyone can take a juz)
+- 30-juz board, claim + done, shared progress, member counts
+- daily wird (juz + mushaf page range) and streak, stored on the device
+- local fallback when the backend is unreachable (honest note in the room)
+- share app link, share khatma code, OG image, PWA + service worker, APK
+
+## AAB — DONE (valid)
+- /downloads/khatma-android/khatma-1.0.aab passes `bundletool validate` and `build-apks --mode=universal` (signed universal APK built from it).
+- Key detail: in BundleConfig.pb, `BundleConfig.bundletool` is field 1 and `Bundletool.version` is **field 2** (not 1). Bytes: `0a 08 12 06 "1.15.6"`. Zip: BundleConfig.pb STORED first, then base/** files, no directory entries.
+- Rebuild steps: aapt2 link --proto-format → base/manifest/AndroidManifest.xml + base/resources.pb + base/res/**; add base/dex/classes.dex; zip as above.
