@@ -132,7 +132,16 @@
       if (!Store.ready()) return Promise.resolve(null);
       var body = {
         structuredAggregationQuery: {
-          structuredQuery: { from: [{ collectionId: 'visits' }], limit: 1 },
+          structuredQuery: {
+            from: [{ collectionId: 'visits' }],
+            where: {
+              fieldFilter: {
+                field: { fieldPath: 'at' },
+                op: 'GREATER_THAN_OR_EQUAL',
+                value: { timestampValue: CFG.countFrom || '2026-12-20T12:10:00Z' }
+              }
+            }
+          },
           aggregations: [{ alias: 'total', count: {} }]
         }
       };
