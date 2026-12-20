@@ -118,7 +118,7 @@
     patch: function (code, paths, values) {
       if (!Store.ready()) { var d = localStore.get(code) || {}; paths.forEach(function (p, i) { setPath(d, p, values[i]); }); localStore.set(code, d); return Promise.resolve(d); }
       var fields = {};
-      paths.forEach(function (p, i) { setPath(fields, p, toValue(values[i])); });
+      paths.forEach(function (p, i) { mergeFields(fields, pathFragment(p, toValue(values[i]))); });
       var mask = paths.map(function (p) { return 'updateMask.fieldPaths=' + encodeURIComponent(maskPath(p)); }).join('&');
       return fetch(fsUrl('/khatma/' + code + '?' + mask), {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' },
@@ -155,6 +155,22 @@
     }
   };
 
+  function pathFragment(path, value) {
+    var parts = path.split('.'), node = value;
+    for (var i = parts.length - 1; i >= 0; i--) {
+      var f = {}; f[parts[i]] = node;
+      node = { mapValue: { fields: f } };
+    }
+    return node.mapValue.fields;
+  }
+  function mergeFields(dst, src) {
+    Object.keys(src).forEach(function (k) {
+      if (!dst[k]) { dst[k] = src[k]; return; }
+      var a = dst[k].mapValue && dst[k].mapValue.fields;
+      var b = src[k].mapValue && src[k].mapValue.fields;
+      if (a && b) mergeFields(a, b); else dst[k] = src[k];
+    });
+  }
   function maskPath(path) {
     return path.split('.').map(function (seg) {
       return /^[A-Za-z_][A-Za-z0-9_]*$/.test(seg) ? seg : '`' + seg + '`';
